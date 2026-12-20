@@ -1,4 +1,12 @@
-# ClipBoardLine
+# RavenBoard
+
+[Windows x64 için RavenBoard indir](https://github.com/cdokuro/clipboardline/releases/latest)
+
+Eski pano geçmişini korumak için ClipBoardLine veri klasörü ve depo adresi aynı kaldı. Ayarlar → Genel → **Bilgisayar açıldığında otomatik başlat** seçeneği uygulamayı arka planda başlatır. Gizle seçeneği kısayolları etkin tutar. Çıkış yaptıktan sonra uygulama ancak siz açarsanız veya etkinleştirdiğiniz sonraki Windows oturumunda başlar.
+
+Windows kurucusu imzasızdır. Bu sürümün kaynakları `linux/` altındadır. Aşağıdaki belgeler özgün projenin eski sürümlerine aittir.
+
+## ClipBoardLine belgeleri
 
 **Kopyaladıkların için düzenli bir yer.**
 

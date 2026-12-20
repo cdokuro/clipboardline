@@ -1,4 +1,12 @@
-# ClipBoardLine
+# RavenBoard
+
+[Download RavenBoard for Windows x64](https://github.com/cdokuro/clipboardline/releases/latest) · [Türkçe](README.tr.md)
+
+This Windows fork keeps the ClipBoardLine data folder and repository address for existing users. In Settings → General, turn on **Launch at login** to start in the tray. Hide keeps keyboard shortcuts active. Quit exits until you open the app or the next enabled sign-in.
+
+The Windows release is built from `linux/`, the shared Electron client. Use Node.js, `npm ci`, then `npx electron-builder@26.15.3 --win nsis --x64 --publish never` on Windows. The installer is unsigned. Older source trees and the documentation below refer to the original upstream product.
+
+## ClipBoardLine upstream documentation
 
 **A place for everything you copy.**
 
