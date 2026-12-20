@@ -1,6 +1,6 @@
 {
   "name": "clipboardline-desktop",
-  "version": "1.8.7",
+  "version": "1.8.8",
   "description": "Keyboard-first local clipboard shelves and saved library for Linux",
   "author": "ClipBoardLine contributors",
   "license": "MIT",
@@ -17,7 +17,8 @@
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/tur": "1.0.0",
     "onnxruntime-web": "1.30.0",
-    "tesseract.js": "7.0.0"
+    "tesseract.js": "7.0.0",
+    "zxing-wasm": "3.1.9"
   },
   "devDependencies": {
     "electron": "44.9.1"
@@ -102,5 +103,5 @@
       "node_modules/onnxruntime-common/**"
     ]
   },
-  "clipboardLineBuild": 77
+  "clipboardLineBuild": 78
 }

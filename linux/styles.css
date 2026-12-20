@@ -793,6 +793,8 @@ body.view-capture, body.view-capture #app, .capture-shell {
   pointer-events: none;
 }
 .capture-size-badge {
+  white-space: nowrap;
+  line-height: 1.5;
   padding: 2px 9px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--neon-primary) 22%, transparent);
@@ -809,7 +811,11 @@ body.view-capture, body.view-capture #app, .capture-shell {
   display: flex;
   align-items: center;
   gap: 5px;
+  width: max-content;
   max-width: calc(100vw - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+  white-space: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
   padding: 6px 12px;
@@ -824,6 +830,10 @@ body.view-capture, body.view-capture #app, .capture-shell {
 }
 .capture-toolbar {
   bottom: 16px;
+}
+@media (max-width: 1460px) {
+  .capture-toolbar kbd { display: none; }
+  .capture-toolbar button:not(.icon-button) { padding-inline: 7px; }
 }
 .capture-topbar-tools::-webkit-scrollbar,
 .capture-toolbar::-webkit-scrollbar {
@@ -869,6 +879,11 @@ body.view-capture, body.view-capture #app, .capture-shell {
 .capture-toolbar input[type="range"] { width: 72px; }
 .capture-topbar-tools input[type="number"],
 .capture-toolbar input[type="number"] { width: 52px; height: 28px; padding: 2px 4px; }
+@media (max-width: 1390px) {
+  .capture-topbar-tools, .capture-toolbar { gap: 3px; padding-inline: 6px; }
+  .capture-topbar-tools button.icon-button { min-width: 28px; width: 28px; }
+  .capture-topbar-tools .divider, .capture-toolbar .divider { display: none; }
+}
 .capture-topbar-tools :disabled,
 .capture-toolbar :disabled { opacity: .45; }
 .capture-lens-btn {

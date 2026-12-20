@@ -1126,7 +1126,7 @@ test('Actions palette lists output entries and disables them for text',async()=>
 
 test('Turkish UI shows Turkish output labels',async()=>{
  const f=fixture();f.api.emit({settings:{...f.state.settings,language:'tr'}});await f.ready();await f.key('Space');await f.click('output-menu');
- for(const label of ['Farklı kaydet…','Konumu kopyala','QR kodu tara','İçeren klasörü aç','Birlikte aç','Yazdır','Metni çıkar · Turkish'])assert.ok(f.menu.includes(label),label);
+ for(const label of ['Farklı kaydet…','Konumu kopyala','Barkod / QR tara','İçeren klasörü aç','Birlikte aç','Yazdır','Metni çıkar · Turkish'])assert.ok(f.menu.includes(label),label);
  assert.match(f.overlay,/Dışa aktar/);
 });
 
@@ -1384,4 +1384,12 @@ test('Turkish main-process notices: import, export, shortcut restore and folder 
  assert.equal(await toast('A folder with this name already exists'),'Bu adda bir klasör zaten var');
  assert.equal(await toast('Invalid folder name'),'Geçersiz klasör adı');
  assert.equal(await toast('Restore this item first.'),'Önce bu öğeyi geri getir.');
+});
+
+test('Turkish capture bar scans the selected image without copying the screenshot',async()=>{
+ const f=await outputCaptureFixture('tr');
+ assert.match(f.main,/data-output="scanCode"[^>]*><span>Barkod \/ QR tara<\/span>/);
+ await f.click('capture-output',{output:'scanCode'});
+ assert.equal(captureCommit(f)[0].payload.copy,false);
+ assert.deepEqual(outputCommands(f).map(v=>[v.action,v.payload]),[['outputRun',{id:CAPTURED,action:'scanCode'}]]);
 });

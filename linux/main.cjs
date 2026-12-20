@@ -231,18 +231,7 @@ function getActiveDisplay(cursor=null){
   }
   return screen.getPrimaryDisplay();
 }
-function getCaptureDisplay(){
-  if(typeof screen!=='undefined'){
-    const displays=screen.getAllDisplays();
-    if(displays.length<=1)return displays[0]||screen.getPrimaryDisplay();
-    if(lastClickDisplayId!=null){
-      const clicked=displays.find(d=>d.id===lastClickDisplayId);
-      if(clicked)return clicked;
-    }
-    return getActiveDisplay(getCursorPosition());
-  }
-  return screen.getPrimaryDisplay();
-}
+const {captureDisplay}=require('./lib/capture-display.cjs');
 async function show(next='shelves',event=null) {
   cancelRecordingTrims();
   if(pastePromise){pasteGeneration++;cancelNativePaste();}
@@ -547,6 +536,7 @@ async function importFile(file) {
   const image=nativeImage.createFromPath(file);if(image.isEmpty())throw new Error('Unsupported image file');const item=store.insert('image',image.toPNG());queueOCR(item.id);refreshImageSearch();return item;
 }
 async function capture() {
+  const activeDisplay = captureDisplay(screen,lastClickDisplayId,()=>getActiveDisplay(getCursorPosition()));
   const wasVisible=window.isVisible();
   visibilityGeneration++;desiredVisible=false;shelfMotion.cancel();viewEvent=null;
   if(wasVisible){
@@ -559,7 +549,6 @@ async function capture() {
   try{
     let capturedImage = null;
     let pngBuffer = null;
-    const activeDisplay = getCaptureDisplay();
     if(process.platform === 'win32') {
       const tempRaw = path.join(require('node:os').tmpdir(), 'clipboardline-shot-' + Date.now() + '-' + process.pid + '.bgra');
       try {

@@ -42,3 +42,5 @@ lisanslanmaz. Apple model/kod lisansları ve tam teşekkür/bildirim dosyaları
 `resources/CLIP/` içinde korunur. Microsoft ONNX Runtime lisansı ve üçüncü taraf
 bildirimleri de dağıtıma dahildir. Apple Vision ve macOS Core ML ikili dosyaları
 Windows paketinde yer almaz.
+
+Barcode recognition uses [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT, see node_modules/zxing-wasm/LICENSE) with [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) (Apache-2.0). The reader is loaded locally.

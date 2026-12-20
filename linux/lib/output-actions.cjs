@@ -387,7 +387,15 @@ class OutputActions {
   }
 
   shareAvailable() { return this.cached('share', null, () => this.integration.shareAvailable({ env: this.env })); }
-  codeAvailable() { return this.cached('zbarimg', null, () => this.integration.toolAvailable('zbarimg', this.env)); }
+  async useBundledReader() {
+    return this.integration === desktopIntegration && (process.platform === 'win32' ||
+      !await this.cached('zbarimg', null, () => this.integration.toolAvailable('zbarimg', this.env)));
+  }
+
+  async codeAvailable() {
+    if (this.integration === desktopIntegration) return true;
+    return this.cached('zbarimg', null, () => this.integration.toolAvailable('zbarimg', this.env));
+  }
 
   async info() {
     const output = this.settings().output, language = this.uiLanguage();
@@ -462,9 +470,12 @@ class OutputActions {
 
   async scanCode(id) {
     this.imageItem(id);
-    const file = await this.externalFile(id);
     let scanned;
-    try { scanned = await this.integration.scanCodes(file, { env: this.env }); }
+    try {
+      scanned = await this.useBundledReader()
+        ? await require('./barcode-reader.cjs').scan(this.store.mediaPath(id))
+        : await this.integration.scanCodes(await this.externalFile(id), { env: this.env });
+    }
     catch (error) {
       const reason = error?.killed || error?.signal ? this.say('timedOut') : String(error?.message || error).split('\n')[0].slice(0, 120);
       fail(this.say('scanFailed', reason));
