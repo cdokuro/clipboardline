@@ -32,7 +32,8 @@ const {GitHubUpdates} = require('./lib/github-updates.cjs');
 const {updatesSupported,publicUpdateState}=require('./lib/update-channel.cjs');
 const productionOverride = process.argv.includes('--production') || process.env.CLIPBOARDLINE_PRODUCTION === '1';
 if(productionOverride && !app.isPackaged) process.env.CLIPBOARDLINE_DISABLE_UPDATES = '1';
-const UPDATES_SUPPORTED=updatesSupported(process.platform);
+// This fork uses the cdokuro release feed, never the upstream installer.
+const UPDATES_SUPPORTED=false;
 const {GlobalShortcuts,createLinuxShortcutRegistry}=require('./lib/global-shortcuts.cjs');
 const {ImageSearch,modelPaths}=require('./lib/image-search.cjs');
 const {createOcrQueue}=require('./lib/ocr-queue.cjs');
@@ -47,8 +48,8 @@ const testFolder = process.argv.find(value=>value.startsWith('--test-data='))?.s
 const testTray=testMode&&!!testFolder&&process.argv.includes('--test-tray');
 if(testMode && testFolder) app.setPath('userData',path.resolve(testFolder));
 const development=!app.isPackaged&&!testMode&&!productionOverride;
-if(development){const directory=path.join(app.getPath('appData'),'ClipBoardLine Dev');fs.mkdirSync(directory,{recursive:true,mode:0o700});app.setPath('userData',directory);}
-else if(productionOverride&&!app.isPackaged){const directory=path.join(app.getPath('appData'),'ClipBoardLine');fs.mkdirSync(directory,{recursive:true,mode:0o700});app.setPath('userData',directory);}
+if(development){const directory=path.join(app.getPath('appData'),'RavenBoard Dev');fs.mkdirSync(directory,{recursive:true,mode:0o700});app.setPath('userData',directory);}
+else if(!testMode){const directory=path.join(app.getPath('appData'),'ClipBoardLine');fs.mkdirSync(directory,{recursive:true,mode:0o700});app.setPath('userData',directory);}
 if(process.platform==='linux'&&!testMode&&process.env.WAYLAND_DISPLAY){
   app.commandLine.appendSwitch('ozone-platform','wayland');
 }
@@ -59,7 +60,7 @@ if(process.platform==='win32'){
   app.commandLine.appendSwitch('disable-features','HardwareMediaKeyHandling,MediaRouter,CalculateNativeWinOcclusion');
   app.commandLine.appendSwitch('js-flags','--max-old-space-size=192');
 }
-app.setName(development?'ClipBoardLine Dev':'ClipBoardLine');
+app.setName(development?'RavenBoard Dev':'RavenBoard');
 protocol.registerSchemesAsPrivileged([{scheme:'appmedia',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true,stream:true}}]);
 let window,store,tray,trayPresentation,updates,githubUpdates,updateScheduler,monitor,clipboardTimer,retentionTimer,updateTimer,updateLaunchTimer,previous=null,view='shelves',message='',viewEvent=null;
 let lastFingerprint='',ownFingerprint='',showing=0,closing=false,watchers=[],normalBounds=null,normalMaximized=false,applyingBounds=false;
@@ -145,7 +146,7 @@ function createTray(){
     return Menu.buildFromTemplate([{id:'tray-show',label:t('Show line'),click:()=>show('shelves')},{id:'tray-mini',label:t('Mini clipboard')||'Mini Pano (Alt+Shift+V)',click:()=>show('mini')},{id:'tray-library',label:t('Library'),click:()=>show('library')},{id:'tray-capture',label:t('Screenshots'),click:()=>capture()},{id:'tray-settings',label:t('Settings'),click:()=>show('settings')},
       ...(summary.updateVersion?[{id:'tray-update',label:t('Update available')+': v'+summary.updateVersion+'…',click:()=>{if(!UPDATES_SUPPORTED&&githubUpdates?.state?.releaseUrl)void shell.openExternal(githubUpdates.state.releaseUrl);else void openUpdates();}}]:[]),
       {id:'tray-check',label:t('Check for updates…'),click:async()=>{await openUpdates();if(UPDATES_SUPPORTED&&!development)await updates.check();else if(githubUpdates)await githubUpdates.check();}},
-      {type:'separator'},{id:'tray-quit',label:t('Quit %@','ClipBoardLine'),click:()=>app.quit()}]);
+      {type:'separator'},{id:'tray-quit',label:t('Quit %@','RavenBoard'),click:()=>app.quit()}]);
   }});
   refreshTray();tray.on('click',()=>desiredVisible?hide():show('shelves'));
 }
@@ -155,7 +156,7 @@ function updateAvailable(manifest){
   if(UPDATES_SUPPORTED&&!store.data.settings.autoCheckUpdates)return;
   const isTr=outputLanguage()==='tr';
   const notice=new Notification({
-    title:isTr?`ClipBoardLine v${manifest.version} mevcut!`:`ClipBoardLine v${manifest.version} available!`,
+    title:isTr?`RavenBoard v${manifest.version} mevcut!`:`RavenBoard v${manifest.version} available!`,
     body:isTr?`GitHub'da yeni sürüm yayınlandı (v${manifest.version}). İncelemek için tıkla.`:`New release v${manifest.version} is available on GitHub. Click to view.`,
     silent:false,
   });
@@ -232,7 +233,9 @@ function getActiveDisplay(cursor=null){
   return screen.getPrimaryDisplay();
 }
 const {captureDisplay}=require('./lib/capture-display.cjs');
+let edgeArmed=true;
 async function show(next='shelves',event=null) {
+  if(closing)return;
   cancelRecordingTrims();
   if(pastePromise){pasteGeneration++;cancelNativePaste();}
   const generation=++visibilityGeneration,wasClosing=!desiredVisible&&window.isVisible(),previousView=view;desiredVisible=true;shelfMotion.cancel();showing++;
@@ -313,6 +316,7 @@ async function show(next='shelves',event=null) {
   }finally{showing--;}
 }
 async function hide(restore=true) {
+  edgeArmed=false;
   cancelRecordingTrims();
   if(restore&&pastePromise){pasteGeneration++;cancelNativePaste();}
   // A reopen can cancel an older close while its promise is still unwinding.
@@ -358,7 +362,7 @@ async function processClipboardQueue() {
       try{
         await handleClipboardEvent(rawEvent);
       }catch(error){
-        console.error('[ClipBoardLine] capture error:', error);
+        console.error('[RavenBoard] capture error:', error);
       }
     }
   }finally{
@@ -387,7 +391,7 @@ async function handleClipboardEvent(rawEvent) {
           }
         }
       } catch (err) {
-        console.error('[ClipBoardLine] Failed to read daemon cached image:', err);
+        console.error('[RavenBoard] Failed to read daemon cached image:', err);
       }
     }
 
@@ -436,7 +440,7 @@ async function handleClipboardEvent(rawEvent) {
     }
   }
 
-  console.log('[ClipBoardLine] Captured new clipboard item:', content.kind, content.kind === 'image' ? (content.value?.length + ' bytes') : (content.value?.slice ? content.value.slice(0, 80) : ''));
+  console.log('[RavenBoard] Captured new clipboard item:', content.kind, content.kind === 'image' ? (content.value?.length + ' bytes') : (content.value?.slice ? content.value.slice(0, 80) : ''));
   const item = store.insert(content.kind, content.value, { html: content.html });
   broadcast();
   if (item.kind === 'link') void enrich(item.id);
@@ -636,7 +640,7 @@ function openGoogleLensInBrowser(imageObj, lang='tr') {
   const actionUrl = `https://lens.google.com/v3/upload?hl=${hl}&stcs=${Date.now()}&ep=ccm&re=df`;
   const dims = `${finalSize.width},${finalSize.height}`;
   const label = lang === 'tr' ? "Google Lens'e gönderiliyor…" : 'Sending image to Google Lens…';
-  const html = `<!doctype html><html lang="${hl}"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Google Lens — ClipBoardLine</title>
+  const html = `<!doctype html><html lang="${hl}"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Google Lens — RavenBoard</title>
 <style>body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#16171d;color:#e6e8f0;font:500 15px/1.5 system-ui,-apple-system,sans-serif}.card{display:flex;align-items:center;gap:12px;padding:14px 20px;border-radius:12px;background:#21232d;border:1px solid rgba(255,255,255,.08);box-shadow:0 12px 32px rgba(0,0,0,.35)}.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.2);border-top-color:#7c9cff;border-radius:50%;animation:s .7s linear infinite}@keyframes s{to{transform:rotate(360deg)}}</style></head>
 <body><div class="card"><div class="spin"></div><span>${label}</span></div>
 <form id="f" method="POST" action="${actionUrl}" enctype="multipart/form-data" style="display:none">
@@ -821,7 +825,7 @@ async function command(action,payload={}) {
       await writeImageClipboard(finalBuffer).catch(()=>{});
       if(store.data.settings.sounds)shell.beep();
     }
-    // Kaydedince ClipBoardLine öne gelmesin: gizle ve odağı önceki uygulamaya ver
+    // Kaydedince RavenBoard öne gelmesin: gizle ve odağı önceki uygulamaya ver
     await hide();
     // Then the Library item: annotated captures are editable documents (always new).
     let item=null;
@@ -874,7 +878,7 @@ async function command(action,payload={}) {
     }
   }
   else if(action==='openUpdateRelease'){
-    const url=githubUpdates?.state?.releaseUrl||'https://github.com/cdokuro/clipboardline/tree/feat/linux-support';
+    const url=githubUpdates?.state?.releaseUrl||'https://github.com/cdokuro/clipboardline/releases/latest';
     await shell.openExternal(url);
     result={opened:true};
   }
@@ -949,7 +953,15 @@ async function command(action,payload={}) {
     store.modify('setSettings',{patch});if(wasIndexingImages&&!store.data.settings.indexImages)ocrQueue.discardPending();if(Object.hasOwn(patch,'retentionDays'))refreshImageSearch();if(Object.hasOwn(patch,'shortcuts')&&configureShortcuts(previousShortcuts).length)result={error:message};
     if(['captureText','captureImages','captureLinks'].some(key=>Object.hasOwn(patch,key)))lastFingerprint='';
     if(Object.hasOwn(patch,'launchAtLogin')&&!testMode){
-      if(!app.isPackaged&&process.platform==='win32')app.setLoginItemSettings({openAtLogin:patch.launchAtLogin,path:process.execPath,args:[__dirname,'--production','--hidden']});
+      if(process.platform==='win32'){
+        const options=loginOptions();
+        app.setLoginItemSettings({...options,openAtLogin:patch.launchAtLogin});
+        const active=app.getLoginItemSettings(options).openAtLogin;
+        if(active!==patch.launchAtLogin){
+          store.modify('setSettings',{patch:{launchAtLogin:active}});
+          result={error:'Windows başlangıç ayarı değiştirilemedi.'};
+        }
+      }
       else app.setLoginItemSettings({openAtLogin:patch.launchAtLogin,args:['--hidden']});
     }
     if(Object.hasOwn(patch,'autoCheckUpdates')&&patch.autoCheckUpdates&&!development&&UPDATES_SUPPORTED)void updateScheduler.tick({force:true});
@@ -969,13 +981,20 @@ let applicationIcon;
 function appIcon(){
   if(!applicationIcon){
     applicationIcon=nativeImage.createFromPath(path.join(__dirname,'assets','clipboardline.png'));
-    if(applicationIcon.isEmpty())throw new Error('The ClipBoardLine application icon is missing.');
+    if(applicationIcon.isEmpty())throw new Error('The RavenBoard application icon is missing.');
   }
   return applicationIcon;
 }
+function loginOptions(){
+  return {path:process.execPath,args:app.isPackaged?['--hidden']:[__dirname,'--production','--hidden']};
+}
 if(!app.requestSingleInstanceLock())app.quit();
 else app.whenReady().then(async()=>{
+  if(process.platform==='win32'&&(!testMode||testTray))app.setAppUserModelId('com.clipboardline.desktop.windows');
   store=new Store(app.getPath('userData'));
+  if(process.platform==='win32'&&!testMode&&!development){
+    store.data.settings.launchAtLogin=app.getLoginItemSettings(loginOptions()).openAtLogin;
+  }
   output=new OutputActions({store,settings:()=>store.data.settings,home:require('node:os').homedir(),configHome:process.env.XDG_CONFIG_HOME||path.join(require('node:os').homedir(),'.config'),
     runtimeDir:process.env.XDG_RUNTIME_DIR,assetsDir:path.join(__dirname,'assets'),ocrBundledDir:bundledOcrDirectory(),
     language:outputLanguage,
@@ -1021,7 +1040,7 @@ else app.whenReady().then(async()=>{
   window.webContents.on('will-attach-webview',event=>event.preventDefault());
   window.webContents.session.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
   window.on('focus',()=>{if(!showing&&!pastePromise)previous=pasteTargets.reenter();});
-  window.on('close',event=>{finishShortcutRecording();if(!closing){event.preventDefault();void hide();}});
+  window.on('close',event=>{finishShortcutRecording();if(!closing){event.preventDefault();app.quit();}});
   window.on('resize',()=>{if(applyingBounds)return;rememberNormalBounds();broadcast({surfaceOnly:true});});window.on('move',rememberNormalBounds);window.on('maximize',()=>{if(applyingBounds)return;rememberNormalBounds();broadcast({surfaceOnly:true});});window.on('unmaximize',()=>{if(applyingBounds)return;rememberNormalBounds();broadcast({surfaceOnly:true});});
   window.webContents.on('did-finish-load',()=>{lastBroadcastLibraryRevision=-1;});
   ipcMain.handle('clipboardline:state',event=>{trusted(event);return state();});
@@ -1041,7 +1060,6 @@ else app.whenReady().then(async()=>{
     point=>{try{const dip=typeof screen.screenToDipPoint==='function'?screen.screenToDipPoint(point):point;const d=getActiveDisplay(dip);if(d)lastClickDisplayId=d.id;}catch{}}
   );
   if(!testMode||testTray){
-    if(process.platform==='win32')app.setAppUserModelId('com.clipboardline.desktop.windows');
     createTray();
   }
   if(!testMode){
@@ -1057,7 +1075,8 @@ else app.whenReady().then(async()=>{
       try{
         const cursor=screen.getCursorScreenPoint(),display=screen.getDisplayNearestPoint(cursor);
         const atTopEdge=cursor.y<=display.bounds.y+2&&cursor.x>display.bounds.x+80&&cursor.x<display.bounds.x+display.bounds.width-80;
-        if(atTopEdge){
+        if(!atTopEdge)edgeArmed=true;
+        if(atTopEdge&&edgeArmed){
           if(!topEdgeHotSince)topEdgeHotSince=Date.now();
           else if(Date.now()-topEdgeHotSince>=260){topEdgeHotSince=0;void show('shelves');}
         }else topEdgeHotSince=0;
@@ -1080,7 +1099,7 @@ else app.whenReady().then(async()=>{
   }
   // Test hooks are main-process only and require an explicit isolated data path.
   if(testMode&&testFolder)global.__clipboardLineTest={store,command,state,readClipboard,writeClipboard,clipboardContent,privateClipboard,importFile,getMediaJobs:()=>mediaJobs,getWindow:()=>window,getTray:()=>({tray,presentation:trayPresentation}),getTarget:()=>previous,setTarget:value=>{previous=value;},getObservedTarget:()=>pasteTargets.reenter(),getCaptureAdmissionState:()=>({capturing,pendingClipboard}),getShortcutRecordingState:()=>({token:shortcutRecording?.token||null,suspended:shortcutRegistry?.suspended||false}),getImageSearch:()=>imageSearch,getMediaDiagnostics:()=>mediaDiagnostics.map(value=>({...value})),enableShortcuts:configureShortcuts,getUpdates:()=>updates,setUpdates:value=>{updates=value;updates.changed=()=>broadcast();updates.available=updateAvailable;updateScheduler=new AutomaticUpdateScheduler(updates,{enabled:()=>store.data.settings.autoCheckUpdates});},getUpdateScheduler:()=>updateScheduler,capture,native};
-}).catch(error=>{dialog.showErrorBox('ClipBoardLine could not start',error.message);app.exit(1);});
+}).catch(error=>{dialog.showErrorBox('RavenBoard could not start',error.message);app.exit(1);});
 app.on('second-instance',(_event,commandLine)=>{
   if(!window)return;
   if(Array.isArray(commandLine)&&commandLine.some(arg=>['--hidden','--background','--tray','--daemon','--startup'].includes(arg)))return;
@@ -1093,5 +1112,5 @@ app.on('second-instance',(_event,commandLine)=>{
     void show(targetView);
   }
 });
-app.on('activate',()=>{if(window)void show('shelves');});
+if(process.platform==='darwin')app.on('activate',()=>{if(window&&!closing)void show('shelves');});
 app.on('before-quit',()=>{closing=true;void output?.cleanup();visibilityGeneration++;shelfMotion.cancel();trayPresentation?.dispose();tray?.destroy();cancelRecordingTrims();mediaJobs?.dispose();dragFiles?.dispose();clearTimeout(imageSearchTimer);void imageSearch?.stop();clearInterval(clipboardTimer);clearInterval(retentionTimer);clearInterval(updateTimer);clearTimeout(updateLaunchTimer);monitor?.kill();watchers.forEach(w=>w.close());shortcutRegistry?.dispose();globalShortcut.unregisterAll();});

@@ -1,8 +1,8 @@
 {
   "name": "clipboardline-desktop",
-  "version": "1.8.8",
-  "description": "Keyboard-first local clipboard shelves and saved library for Linux",
-  "author": "ClipBoardLine contributors",
+  "version": "1.8.9",
+  "description": "Keyboard-first local clipboard shelves and saved library for Windows and Linux",
+  "author": "RavenBoard contributors",
   "license": "MIT",
   "private": true,
   "main": "main.cjs",
@@ -10,6 +10,7 @@
     "start": "electron .",
     "test": "node --test --test-concurrency=1 tests/*.test.cjs",
     "test:electron": "node tests/electron-smoke.cjs",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
     "dist": "electron-builder --linux AppImage --x64 --publish never",
     "dist:all": "electron-builder --linux AppImage tar.gz --x64 --publish never"
   },
@@ -28,7 +29,7 @@
   },
   "build": {
     "appId": "com.clipboardline.desktop.linux",
-    "productName": "ClipBoardLine",
+    "productName": "RavenBoard",
     "asar": true,
     "directories": {
       "output": "dist"
@@ -48,6 +49,13 @@
       "!assets/CLIP/**"
     ],
     "extraResources": [
+      {
+        "from": "native",
+        "to": "native",
+        "filter": [
+          "*.ps1"
+        ]
+      },
       {
         "from": "node_modules/@tesseract.js-data",
         "to": "ocr-data",
@@ -86,7 +94,7 @@
           ]
         }
       ],
-      "artifactName": "ClipBoardLine-Setup-${version}-${arch}.${ext}"
+      "artifactName": "RavenBoard-Setup-${version}-${arch}.${ext}"
     },
     "nsis": {
       "installerIcon": "assets/clipboardline.ico",
@@ -103,5 +111,5 @@
       "node_modules/onnxruntime-common/**"
     ]
   },
-  "clipboardLineBuild": 78
+  "clipboardLineBuild": 79
 }

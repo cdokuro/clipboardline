@@ -324,7 +324,7 @@ test('announcer toasts when visible and notifies the desktop when hidden',()=>{
   const announce=O.createAnnouncer({visible:()=>visible,toast:text=>toasts.push(text),Notification:FakeNotification,testMode:false,reveal:file=>revealed.push(file)});
   announce('One',{file:'/x/a.png'});assert.deepEqual(toasts,['One']);assert.equal(shown.length,0);
   visible=false;announce('Two',{file:'/x/b.png'});assert.equal(shown.length,1);
-  assert.deepEqual(shown[0].options,{title:'ClipBoardLine',body:'Two',silent:true});
+  assert.deepEqual(shown[0].options,{title:'RavenBoard',body:'Two',silent:true});
   shown[0].emit('click');assert.deepEqual(revealed,['/x/b.png']);
   announce('Three');shown[1].emit('click');assert.deepEqual(revealed,['/x/b.png'],'no file, no reveal');
   const quiet=O.createAnnouncer({visible:()=>false,toast:text=>toasts.push(text),Notification:FakeNotification,testMode:true,reveal:()=>{}});

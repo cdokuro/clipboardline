@@ -179,7 +179,7 @@ function createAnnouncer({ visible, toast, Notification, testMode, reveal, setTi
   const live = new Set();
   const announce = (text, { file } = {}) => {
     if (visible() || testMode || !Notification?.isSupported?.()) return toast(text);
-    const notice = new Notification({ title: 'ClipBoardLine', body: text, silent: true });
+    const notice = new Notification({ title: 'RavenBoard', body: text, silent: true });
     let timer = null;
     const release = () => { if (!live.delete(notice)) return; if (timer) clearTimer(timer); };
     live.add(notice);

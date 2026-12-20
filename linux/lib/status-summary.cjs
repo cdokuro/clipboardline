@@ -11,7 +11,7 @@ function statusSummary({items=[],settings={},updateVersion=null,systemLocale='en
  const count=counts.image+counts.text+counts.link,badge=count>9?'9+':String(count),language=languageCode(settings.language,systemLocale),version=typeof updateVersion==='string'&&updateVersion?updateVersion:null;
  const description=count?translated(language,'%d images · %d texts · %d links on the line',counts.image,counts.text,counts.link):translated(language,'The line is empty');
  const update=version?translated(language,'Update available')+' · '+(version.length>28?version.slice(0,27)+'…':version):null;
- const tooltip=['ClipBoardLine',description,update].filter(Boolean).join('\n').slice(0,127);
+ const tooltip=['RavenBoard',description,update].filter(Boolean).join('\n').slice(0,127);
  return Object.freeze({images:counts.image,texts:counts.text,links:counts.link,count,badge,language,description,tooltip,updateVersion:version,dim:count===0&&!version,highlight:!!version,iconKey:badge+':'+(count===0&&!version?'dim':'normal')+':'+!!version,menuKey:JSON.stringify([language,version]),key:JSON.stringify([counts.image,counts.text,counts.link,language,version])});
 }
 const GLYPHS=Object.freeze({

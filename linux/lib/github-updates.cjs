@@ -1,11 +1,11 @@
 'use strict';
 // Lightweight cross-platform (Linux + Windows) GitHub version checker for cdokuro/clipboardline.
-// Checks GitHub Releases latest tag and falls back to linux/package.json on feat/linux-support.
+// Checks GitHub Releases latest tag and falls back to linux/package.json on main.
 
 const https = require('node:https');
 
 const REPO = 'cdokuro/clipboardline';
-const BRANCH = 'feat/linux-support';
+const BRANCH = 'main';
 const RELEASES_URL = `https://github.com/${REPO}/tree/${BRANCH}`;
 const API_RELEASE = `https://api.github.com/repos/${REPO}/releases/latest`;
 const RAW_PKG = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/linux/package.json`;
@@ -31,7 +31,7 @@ function fetchJson(url, timeoutMs = 8000) {
       url,
       {
         headers: {
-          'User-Agent': 'ClipBoardLine-Updater',
+          'User-Agent': 'RavenBoard-Updater',
           Accept: 'application/vnd.github+json, application/json',
         },
         timeout: timeoutMs,

@@ -1,11 +1,11 @@
 #!/usr/bin/env xdg-open
 [Desktop Entry]
-Name=ClipBoardLine
+Name=RavenBoard
 Comment=Keyboard-first local clipboard shelves and saved library
 Exec=/home/dokuro/Masaüstü/orkunprogram/clipboardline-linux/clipboardline %U
 Icon=/home/dokuro/Masaüstü/orkunprogram/clipboardline-linux/assets/clipboardline.png
 Terminal=false
 Type=Application
 Categories=Utility;Office;
-StartupWMClass=ClipBoardLine
+StartupWMClass=RavenBoard
 Keywords=clipboard;paste;shelf;history;ocr;
