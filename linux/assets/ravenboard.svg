@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bgGrad" x1="24" y1="16" x2="232" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#301D59"/>
+      <stop offset="0.55" stop-color="#181032"/>
+      <stop offset="1" stop-color="#0E0920"/>
+    </linearGradient>
+
+    
+
+    
+
+    <linearGradient id="ravenMain" x1="188" y1="74" x2="40" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.34" stop-color="#D5FBFE"/>
+      <stop offset="0.68" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#0891B2"/>
+    </linearGradient>
+
+    <linearGradient id="ravenShade" x1="182" y1="98" x2="94" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C8A8FF"/>
+      <stop offset="0.45" stop-color="#9465ED"/>
+      <stop offset="1" stop-color="#6733B2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Midnight navy rounded square with transparent corners -->
+  <rect x="8" y="8" width="240" height="240" rx="54" ry="54" fill="url(#bgGrad)" stroke="#634696" stroke-width="4"/>
+
+<g stroke="#E4D7FF" stroke-width="10" fill="none"><rect x="56" y="52" width="148" height="163" rx="25"/><rect x="96" y="35" width="68" height="32" rx="12" fill="#412775"/></g><g transform="translate(44 43) scale(.72)">  <!-- Sculpted lower mandible & throat hackle turquoise facet -->
+  <path d="M 114,100 C 139,99 162,99 183,101 C 166,109 147,115 128,118 C 128,146 120,176 102,202 C 94,196 89,187 85,178 L 96,106 Z" fill="url(#ravenShade)"/>
+
+  <!-- Stylized raven head, overhanging corvid upper beak & swept nape plumes -->
+  <path d="M 94,66 C 130,64 166,76 190,99 C 166,98 142,99 118,101 C 109,102 104,107 101,117 C 97,140 91,164 84,180 C 72,182 58,182 46,180 C 49,166 55,154 64,144 C 54,146 44,146 36,144 C 42,108 58,80 78,70 C 83,67 88,66 94,66 Z" fill="url(#ravenMain)"/>
+
+  <!-- Crisp closed-beak cleft line -->
+  <path d="M 120,101 C 142,99 163,99 182,100" fill="none" stroke="#08152B" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Noble geometric raven eye aligned toward the light spot -->
+  <path d="M 94,90 L 109,84 L 118,88 C 113,95 102,97 94,90 Z" fill="#08152B"/>
+</g></svg>
