@@ -175,10 +175,14 @@ const NOTICE_LIFETIME = 60_000;
 // Visible window → in-app toast; hidden → silent desktop notification whose click reveals the file.
 // Shown notifications are kept in `live` so they are not garbage-collected (which would drop the
 // click handler) until they are clicked, closed or failed, or NOTICE_LIFETIME passes.
-function createAnnouncer({ visible, toast, Notification, testMode, reveal, setTimer = setTimeout, clearTimer = clearTimeout }) {
+// `hud` (Windows): an on-screen notice used instead of a desktop toast, because toasts are
+// often disabled system-wide and the result of a scan or save then disappeared silently.
+function createAnnouncer({ visible, toast, Notification, testMode, reveal, hud = null, setTimer = setTimeout, clearTimer = clearTimeout }) {
   const live = new Set();
   const announce = (text, { file } = {}) => {
-    if (visible() || testMode || !Notification?.isSupported?.()) return toast(text);
+    if (visible() || testMode) return toast(text);
+    if (typeof hud === 'function') return hud(text, { file });
+    if (!Notification?.isSupported?.()) return toast(text);
     const notice = new Notification({ title: 'RavenBoard', body: text, silent: true });
     let timer = null;
     const release = () => { if (!live.delete(notice)) return; if (timer) clearTimer(timer); };

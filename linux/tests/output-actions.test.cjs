@@ -465,3 +465,18 @@ test('announcer keeps desktop notifications alive until they finish',async()=>{
   shown[1].emit('close');shown[1].emit('failed');assert.equal(announce.live.size,1);
   timers[2].fn();assert.equal(announce.live.size,0);
 });
+
+test('announcer uses the on-screen notice while hidden when one is given (Windows toasts may be off)',()=>{
+  const toasts=[],huds=[];let created=0;let visible=false;
+  class NeverNotification{static isSupported(){return true;}constructor(){created++;}on(){}show(){}}
+  const announce=O.createAnnouncer({visible:()=>visible,toast:text=>toasts.push(text),Notification:NeverNotification,testMode:false,reveal:()=>{},hud:text=>huds.push(text)});
+  announce('Kod panoya kopyalandı');assert.deepEqual(huds,['Kod panoya kopyalandı']);assert.equal(created,0,'no desktop toast');
+  visible=true;announce('Görünür');assert.deepEqual(toasts,['Görünür']);assert.equal(huds.length,1);
+});
+
+test('on-screen notice page escapes text and runs no script',()=>{
+  const {noticePage}=require('../lib/notice-hud.cjs');
+  const page=noticePage('<img src=x onerror=alert(1)> & "q"');
+  assert.ok(!page.includes('<img'));assert.ok(page.includes('&lt;img src=x onerror=alert(1)&gt; &amp; &quot;q&quot;'));
+  assert.match(page,/default-src 'none'/);
+});

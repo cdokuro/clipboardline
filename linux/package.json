@@ -1,6 +1,6 @@
 {
   "name": "clipboardline-desktop",
-  "version": "1.8.10",
+  "version": "1.8.11",
   "description": "Keyboard-first local clipboard shelves and saved library for Windows and Linux",
   "author": "RavenBoard contributors",
   "license": "MIT",
@@ -111,5 +111,5 @@
       "node_modules/onnxruntime-common/**"
     ]
   },
-  "clipboardLineBuild": 80
+  "clipboardLineBuild": 81
 }

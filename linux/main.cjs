@@ -41,6 +41,7 @@ const {StatusTray,trayIcon,translated}=require('./lib/status-summary.cjs');
 const {WindowBounds}=require('./lib/window-bounds.cjs');
 const {MotionBridge}=require('./lib/shelf-motion.cjs');
 const {OutputActions,prepareOcrLanguages,createAnnouncer,printWithWindow,outputText,describeError}=require('./lib/output-actions.cjs');
+const {createNoticeHud}=require('./lib/notice-hud.cjs');
 const OUTPUT_COMMANDS=new Set(['outputInfo','outputPlan','outputWrite','outputRun','outputFailed']);
 const BUILD_NUMBER=Number(require('./package.json').clipboardLineBuild)||63;
 const testMode = process.argv.includes('--test-mode');
@@ -131,7 +132,10 @@ function notify(text) { message=text;broadcast(); }
 // Output-action feedback: toast while the window is up, desktop notification while hidden.
 // Output-action texts follow the UI language (settings.language, or the system locale).
 function outputLanguage(){const value=store?.data?.settings?.language||'system';return /^tr/i.test(value==='system'?app.getLocale():value)?'tr':'en';}
-const announce=createAnnouncer({visible:()=>desiredVisible&&!!window?.isVisible(),toast:notify,Notification,testMode,reveal:file=>shell.showItemInFolder(file)});
+// Windows: results shown while hidden use RavenBoard's own on-screen notice, not a toast
+// (toasts are often switched off system-wide, and scan/save results then vanished).
+const noticeHud=process.platform==='win32'?createNoticeHud({BrowserWindow,screen}):null;
+const announce=createAnnouncer({visible:()=>desiredVisible&&!!window?.isVisible(),toast:notify,Notification,testMode,hud:noticeHud,reveal:file=>shell.showItemInFolder(file)});
 function openUpdates(){return show('settings',{settingsTab:'updates'});}
 function refreshTray(){
   if(closing||!tray||tray.isDestroyed()||!trayPresentation||!store)return;
@@ -1113,4 +1117,4 @@ app.on('second-instance',(_event,commandLine)=>{
   }
 });
 if(process.platform==='darwin')app.on('activate',()=>{if(window&&!closing)void show('shelves');});
-app.on('before-quit',()=>{closing=true;void output?.cleanup();visibilityGeneration++;shelfMotion.cancel();trayPresentation?.dispose();tray?.destroy();cancelRecordingTrims();mediaJobs?.dispose();dragFiles?.dispose();clearTimeout(imageSearchTimer);void imageSearch?.stop();clearInterval(clipboardTimer);clearInterval(retentionTimer);clearInterval(updateTimer);clearTimeout(updateLaunchTimer);monitor?.kill();watchers.forEach(w=>w.close());shortcutRegistry?.dispose();globalShortcut.unregisterAll();});
+app.on('before-quit',()=>{closing=true;noticeHud?.dispose();void output?.cleanup();visibilityGeneration++;shelfMotion.cancel();trayPresentation?.dispose();tray?.destroy();cancelRecordingTrims();mediaJobs?.dispose();dragFiles?.dispose();clearTimeout(imageSearchTimer);void imageSearch?.stop();clearInterval(clipboardTimer);clearInterval(retentionTimer);clearInterval(updateTimer);clearTimeout(updateLaunchTimer);monitor?.kill();watchers.forEach(w=>w.close());shortcutRegistry?.dispose();globalShortcut.unregisterAll();});
